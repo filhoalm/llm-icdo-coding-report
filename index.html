@@ -63,6 +63,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#simulated-reports-six-local-models" id="toc-simulated-reports-six-local-models" class="nav-link" data-scroll-target="#simulated-reports-six-local-models">Simulated reports: six local models</a></li>
   <li><a href="#real-tcga-reports-the-two-26b-models" id="toc-real-tcga-reports-the-two-26b-models" class="nav-link" data-scroll-target="#real-tcga-reports-the-two-26b-models">Real TCGA reports: the two 26B models</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  <li><a href="#recommendations" id="toc-recommendations" class="nav-link" data-scroll-target="#recommendations">Recommendations</a></li>
   <li><a href="#conclusion-and-next-steps" id="toc-conclusion-and-next-steps" class="nav-link" data-scroll-target="#conclusion-and-next-steps">Conclusion and next steps</a></li>
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
   </ul>
@@ -281,6 +282,19 @@ ul.task-list li input[type="checkbox"] {
 <li>The reference is one code pair per patient from clinical forms (see Design).</li>
 <li>The samples are small (160 and 114 reports; the 95% confidence interval for both codes in the strict set is about ±9 points), with one run per setup, on English OCR text.</li>
 <li>The speed benchmark used short simulated reports; the TCGA times are total run times, not a controlled benchmark.</li>
+</ul>
+</section>
+<section id="recommendations" class="level2">
+<h2 class="anchored" data-anchor-id="recommendations">Recommendations</h2>
+<p>For a registry coding tool built on local LLMs:</p>
+<ul>
+<li><strong>Never ask the model for codes from memory.</strong> Give it candidate codes from the official ICD-O tables and accept only listed codes.</li>
+<li><strong>Never let the model write ICD-10.</strong> Convert ICD-O-3 with IARCcrgtools and keep its validity checks.</li>
+<li><strong>Restate before searching.</strong> A first pass that rewrites the diagnosis in full words handles abbreviations and keeps subsites, so the right code reaches the shortlist.</li>
+<li><strong>Enforce coding conventions in the program, not in the prompt.</strong> Turn behaviour /6 and /9 into /3, code leukaemias and myeloma to C42.1, and offer the sites ICD-O lists with each histology (rule H); the same rules written in the prompt did not help reliably.</li>
+<li><strong>Flag NOS answers for review.</strong> The models sometimes chose a NOS code where the report names a more specific type, as in the carcinosarcoma, melanoma and urothelial reports above.</li>
+<li><strong>Keep a registrar in the loop for flagged and uncertain cases:</strong> wrong but plausible subsites pass every automatic check.</li>
+<li><strong>Test on the registry's own reports before routine use.</strong> Run the pipeline on the registry's own computers, compare its codes with codes a registrar assigned from the same reports, part by part as in Table 2, and choose the model on that test, not on this pilot.</li>
 </ul>
 </section>
 <section id="conclusion-and-next-steps" class="level2">
