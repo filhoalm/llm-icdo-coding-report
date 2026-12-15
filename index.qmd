@@ -32,7 +32,7 @@ Can large language models (LLMs) that run on a laptop code real pathology report
 
 ## Simulated reports: six local models
 
-Gemma 4 26B was the fastest of the six models; it, Gemma 4 12B and MedGemma 2 26B were the most accurate, within two reports of each other on both sets (Table 1, Figure 2).
+Gemma 4 26B was the fastest of the six models; it, Gemma 4 12B and MedGemma 2 26B were the most accurate, within two reports of each other on both sets (Table 1, Figures 2 and 3).
 
 ::: {#table-1 .table-responsive}
 | Model              | Pilot set (of 100) | Fresh set (of 80) | Seconds per report | Memory in use (GB) |
@@ -53,13 +53,15 @@ Without the coding rules. Speed: mean of 20 reports per model, restatement plus 
 
 ![Figure 2. Six local models on the simulated reports, without the coding rules. A: seconds per report (mean of 20 reports), split into restating the diagnosis and choosing the codes. B: seconds per report against the number of pilot reports (of 100) with both codes right; labels give the memory in use. The two models taken to the real reports are in colour (Gemma 4 26B blue, MedGemma 2 26B orange).](figures/study_speed.png){#figure-2 fig-alt="Figure 2. Six local models on the simulated reports, without the coding rules"}
 
+![Figure 3. Pilot set: reports with both ICD-O codes right for each of the six models, good-quality (blue) and poor-quality (orange) reports, 50 of each, topography shortlist setup; line: 95% confidence interval; numbers: reports right, of 50.](figures/study_both_codes.png){#figure-3 fig-alt="Figure 3. Both ICD-O codes right per model, good- and poor-quality simulated reports"}
+
 -   **The 26B models are as fast as the small ones** because of their design (mixture of experts): only a small part of the model works on each word, so they compute like a much smaller model but need the memory of the full one. gpt-oss 20B is the slowest because it writes out its reasoning before answering (146 tokens per report, against 49 to 60).
 -   **Medical training gave no advantage:** MedGemma 2 26B got both codes right in 87 of 100 pilot reports, Gemma 4 26B in 88.
 -   **Two models went on to the real reports:** Gemma 4 26B, the fastest of the most accurate models, and MedGemma 2 26B, the medically trained model of the same design. Gemma 4 12B was as accurate on the simulated reports with half the memory (7.9 GB), and the smaller models would run on computers with 16 GB, but they were not tested on real reports.
 
 ## Real TCGA reports: the two 26B models
 
-Gemma 4 26B and MedGemma 2 26B named the right organ in more than 9 of 10 real reports, but matched the exact reference codes far less often (Table 2, Figures 3 and 4).
+Gemma 4 26B and MedGemma 2 26B named the right organ in more than 9 of 10 real reports, but matched the exact reference codes far less often (Table 2, Figures 4 and 5).
 
 ::: {#table-2 .table-responsive}
 | Part of the code                        | Prototype set (160; NOS allowed) | Strict set (114; NOS excluded) |
@@ -73,11 +75,11 @@ Gemma 4 26B and MedGemma 2 26B named the right organ in more than 9 of 10 real r
 : Table 2. Agreement with the GDC reference, % of reports (range over four runs: two models, each without and with the WHO rules) {.striped .hover .sm tbl-colwidths="false"}
 :::
 
-![Figure 3. Prototype set (160 TCGA reports, NOS reference codes allowed). A: agreement with the GDC reference by part of the code, for Gemma 4 26B (blue) and MedGemma 2 26B (orange), without the WHO rules (hollow) and with them (filled); one dot means both runs gave the same value. The second row also counts a model code more specific than a NOS reference (such as C50.4 against C50.9) as agreement. B: number of reports per model in each kind of disagreement, without the rules; related histology means the same group of the ICD-O morphology list.](figures/study_tcga.png){#figure-3 fig-alt="Figure 3. Prototype set (160 TCGA reports, NOS reference codes allowed)"}
+![Figure 4. Prototype set (160 TCGA reports, NOS reference codes allowed). A: agreement with the GDC reference by part of the code, for Gemma 4 26B (blue) and MedGemma 2 26B (orange), without the WHO rules (hollow) and with them (filled); one dot means both runs gave the same value. The second row also counts a model code more specific than a NOS reference (such as C50.4 against C50.9) as agreement. B: number of reports per model in each kind of disagreement, without the rules; related histology means the same group of the ICD-O morphology list.](figures/study_tcga.png){#figure-4 fig-alt="Figure 4. Prototype set (160 TCGA reports, NOS reference codes allowed)"}
 
-![Figure 4. Strict set (114 TCGA reports, no NOS reference code), shown as in Figure 3; with no NOS reference, the more-specific row and category do not apply.](figures/study_tcga_strict.png){#figure-4 fig-alt="Figure 4. Strict set (114 TCGA reports, no NOS reference code)"}
+![Figure 5. Strict set (114 TCGA reports, no NOS reference code), shown as in Figure 4; with no NOS reference, the more-specific row and category do not apply.](figures/study_tcga_strict.png){#figure-5 fig-alt="Figure 5. Strict set (114 TCGA reports, no NOS reference code)"}
 
--   **The two models did about equally well:** in every run their both-code agreement was within 3 reports of each other (Figures 3A and 4A), so medical training gave no advantage on real reports either.
+-   **The two models did about equally well:** in every run their both-code agreement was within 3 reports of each other (Figures 4A and 5A), so medical training gave no advantage on real reports either.
 -   **NOS references explain much of the prototype gap.** 112 of the 160 prototype references had a NOS site or histology code (48 sites, such as C50.9 for every breast case; 106 histologies, such as 8140/3 Adenocarcinoma, NOS). Counting a model code more specific than a NOS reference as agreement (for example C50.4, upper-outer quadrant of breast, against C50.9), both codes agreed in 71% to 73%.
 -   **Without NOS references, morphology agreement fell**, because the reference often does not match the report text or follows ICD-O-3.1 meanings that changed in ICD-O-3.2. All 5 prostate references are 8550/3 (Acinar cell carcinoma), but four reports say only \"adenocarcinoma\", and ICD-O-3.2 lists \"Acinar adenocarcinoma of prostate\" under 8140/3, the models\' answer. Five serous references are 8460/3, which is \"Low grade serous carcinoma\" in ICD-O-3.2, although no report says low grade.
 -   **Brain sites:** all 5 brain references are C71.0 (cerebrum). Two reports say only \"brain\" (the models gave C71.9), and three name a lobe, which the models coded (C71.1 to C71.3).

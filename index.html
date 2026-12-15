@@ -127,7 +127,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="simulated-reports-six-local-models" class="level2">
 <h2 class="anchored" data-anchor-id="simulated-reports-six-local-models">Simulated reports: six local models</h2>
-<p>Gemma 4 26B was the fastest of the six models; it, Gemma 4 12B and MedGemma 2 26B were the most accurate, within two reports of each other on both sets (Table 1, Figure 2).</p>
+<p>Gemma 4 26B was the fastest of the six models; it, Gemma 4 12B and MedGemma 2 26B were the most accurate, within two reports of each other on both sets (Table 1, Figures 2 and 3).</p>
 <div id="table-1" class="table-responsive">
 <table class="table-striped table-hover table-sm small caption-top table">
 <caption>Table 1. Six local models on the simulated reports: reports with both ICD-O codes right, speed and memory; models taken to the real reports in bold</caption>
@@ -195,6 +195,12 @@ ul.task-list li input[type="checkbox"] {
 <figcaption>Figure 2. Six local models on the simulated reports, without the coding rules. A: seconds per report (mean of 20 reports), split into restating the diagnosis and choosing the codes. B: seconds per report against the number of pilot reports (of 100) with both codes right; labels give the memory in use. The two models taken to the real reports are in colour (Gemma 4 26B blue, MedGemma 2 26B orange).</figcaption>
 </figure>
 </div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/study_both_codes.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure 3. Pilot set: reports with both ICD-O codes right for each of the six models, good-quality (blue) and poor-quality (orange) reports, 50 of each, topography shortlist setup; line: 95% confidence interval; numbers: reports right, of 50."><img src="figures/study_both_codes.png" class="img-fluid figure-img" alt="Figure 3. Both ICD-O codes right per model, good- and poor-quality simulated reports"></a></p>
+<figcaption>Figure 3. Pilot set: reports with both ICD-O codes right for each of the six models, good-quality (blue) and poor-quality (orange) reports, 50 of each, topography shortlist setup; line: 95% confidence interval; numbers: reports right, of 50.</figcaption>
+</figure>
+</div>
 <ul>
 <li><strong>The 26B models are as fast as the small ones</strong> because of their design (mixture of experts): only a small part of the model works on each word, so they compute like a much smaller model but need the memory of the full one. gpt-oss 20B is the slowest because it writes out its reasoning before answering (146 tokens per report, against 49 to 60).</li>
 <li><strong>Medical training gave no advantage:</strong> MedGemma 2 26B got both codes right in 87 of 100 pilot reports, Gemma 4 26B in 88.</li>
@@ -203,7 +209,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="real-tcga-reports-the-two-26b-models" class="level2">
 <h2 class="anchored" data-anchor-id="real-tcga-reports-the-two-26b-models">Real TCGA reports: the two 26B models</h2>
-<p>Gemma 4 26B and MedGemma 2 26B named the right organ in more than 9 of 10 real reports, but matched the exact reference codes far less often (Table 2, Figures 3 and 4).</p>
+<p>Gemma 4 26B and MedGemma 2 26B named the right organ in more than 9 of 10 real reports, but matched the exact reference codes far less often (Table 2, Figures 4 and 5).</p>
 <div id="table-2" class="table-responsive">
 <table class="table-striped table-hover table-sm small caption-top table">
 <caption>Table 2. Agreement with the GDC reference, % of reports (range over four runs: two models, each without and with the WHO rules)</caption>
@@ -245,18 +251,18 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="figures/study_tcga.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure 3. Prototype set (160 TCGA reports, NOS reference codes allowed). A: agreement with the GDC reference by part of the code, for Gemma 4 26B (blue) and MedGemma 2 26B (orange), without the WHO rules (hollow) and with them (filled); one dot means both runs gave the same value. The second row also counts a model code more specific than a NOS reference (such as C50.4 against C50.9) as agreement. B: number of reports per model in each kind of disagreement, without the rules; related histology means the same group of the ICD-O morphology list."><img src="figures/study_tcga.png" class="img-fluid figure-img" alt="Figure 3. Prototype set (160 TCGA reports, NOS reference codes allowed)"></a></p>
-<figcaption>Figure 3. Prototype set (160 TCGA reports, NOS reference codes allowed). A: agreement with the GDC reference by part of the code, for Gemma 4 26B (blue) and MedGemma 2 26B (orange), without the WHO rules (hollow) and with them (filled); one dot means both runs gave the same value. The second row also counts a model code more specific than a NOS reference (such as C50.4 against C50.9) as agreement. B: number of reports per model in each kind of disagreement, without the rules; related histology means the same group of the ICD-O morphology list.</figcaption>
+<p><a href="figures/study_tcga.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure 4. Prototype set (160 TCGA reports, NOS reference codes allowed). A: agreement with the GDC reference by part of the code, for Gemma 4 26B (blue) and MedGemma 2 26B (orange), without the WHO rules (hollow) and with them (filled); one dot means both runs gave the same value. The second row also counts a model code more specific than a NOS reference (such as C50.4 against C50.9) as agreement. B: number of reports per model in each kind of disagreement, without the rules; related histology means the same group of the ICD-O morphology list."><img src="figures/study_tcga.png" class="img-fluid figure-img" alt="Figure 4. Prototype set (160 TCGA reports, NOS reference codes allowed)"></a></p>
+<figcaption>Figure 4. Prototype set (160 TCGA reports, NOS reference codes allowed). A: agreement with the GDC reference by part of the code, for Gemma 4 26B (blue) and MedGemma 2 26B (orange), without the WHO rules (hollow) and with them (filled); one dot means both runs gave the same value. The second row also counts a model code more specific than a NOS reference (such as C50.4 against C50.9) as agreement. B: number of reports per model in each kind of disagreement, without the rules; related histology means the same group of the ICD-O morphology list.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="figures/study_tcga_strict.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure 4. Strict set (114 TCGA reports, no NOS reference code), shown as in Figure 3; with no NOS reference, the more-specific row and category do not apply."><img src="figures/study_tcga_strict.png" class="img-fluid figure-img" alt="Figure 4. Strict set (114 TCGA reports, no NOS reference code)"></a></p>
-<figcaption>Figure 4. Strict set (114 TCGA reports, no NOS reference code), shown as in Figure 3; with no NOS reference, the more-specific row and category do not apply.</figcaption>
+<p><a href="figures/study_tcga_strict.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure 5. Strict set (114 TCGA reports, no NOS reference code), shown as in Figure 4; with no NOS reference, the more-specific row and category do not apply."><img src="figures/study_tcga_strict.png" class="img-fluid figure-img" alt="Figure 5. Strict set (114 TCGA reports, no NOS reference code)"></a></p>
+<figcaption>Figure 5. Strict set (114 TCGA reports, no NOS reference code), shown as in Figure 4; with no NOS reference, the more-specific row and category do not apply.</figcaption>
 </figure>
 </div>
 <ul>
-<li><strong>The two models did about equally well:</strong> in every run their both-code agreement was within 3 reports of each other (Figures 3A and 4A), so medical training gave no advantage on real reports either.</li>
+<li><strong>The two models did about equally well:</strong> in every run their both-code agreement was within 3 reports of each other (Figures 4A and 5A), so medical training gave no advantage on real reports either.</li>
 <li><strong>NOS references explain much of the prototype gap.</strong> 112 of the 160 prototype references had a NOS site or histology code (48 sites, such as C50.9 for every breast case; 106 histologies, such as 8140/3 Adenocarcinoma, NOS). Counting a model code more specific than a NOS reference as agreement (for example C50.4, upper-outer quadrant of breast, against C50.9), both codes agreed in 71% to 73%.</li>
 <li><strong>Without NOS references, morphology agreement fell</strong>, because the reference often does not match the report text or follows ICD-O-3.1 meanings that changed in ICD-O-3.2. All 5 prostate references are 8550/3 (Acinar cell carcinoma), but four reports say only "adenocarcinoma", and ICD-O-3.2 lists "Acinar adenocarcinoma of prostate" under 8140/3, the models' answer. Five serous references are 8460/3, which is "Low grade serous carcinoma" in ICD-O-3.2, although no report says low grade.</li>
 <li><strong>Brain sites:</strong> all 5 brain references are C71.0 (cerebrum). Two reports say only "brain" (the models gave C71.9), and three name a lobe, which the models coded (C71.1 to C71.3).</li>
