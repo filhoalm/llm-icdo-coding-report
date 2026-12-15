@@ -1,0 +1,22 @@
+/* Quarto default theme, as in the Breast_cancer pages; tables as kable_styling(full_width = FALSE, position = "left") */
+.table {
+  width: auto;
+}
+
+.table-responsive {
+  margin-bottom: 1.5rem;
+}
+
+/* Note under a table, as the "Source:" line */
+.table-note {
+  margin-top: -1rem;
+  margin-bottom: 1.5rem;
+  font-size: .875em;
+  color: rgba(33, 37, 41, .75);
+}
+
+@media (max-width: 576px) {
+  .table-responsive .table {
+    font-size: .8rem;
+  }
+}
