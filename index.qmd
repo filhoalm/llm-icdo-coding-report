@@ -14,7 +14,7 @@ engine: markdown
 
 ## Overview
 
-Can large language models (LLMs) that run on a laptop code real pathology reports to ICD-O-3? Six local models were first compared on simulated reports: Gemma 4 26B was the fastest (1.1 seconds per report) and, with Gemma 4 12B and MedGemma 2 26B, the most accurate (both codes right in 87 to 88 of 100 reports). Gemma 4 26B, the medically trained MedGemma 2 26B and Gemma 4 12B then coded real reports from The Cancer Genome Atlas (TCGA). All three got the three-character site (such as C50, breast) right in 92% to 94% of reports, but matched both codes of the Genomic Data Commons (GDC) reference, topography and morphology, in only 48% to 52% of 160 reports, and in 39% to 46% of 114 reports whose reference has no NOS (not otherwise specified) code. Much of the gap lies in the reference, which was not coded from the report; the models also chose NOS codes when a report named a specific type, and the WHO coding rules did not help reliably. A real report took 2 to 5 seconds on the laptop. In published studies, LLMs given official codes to choose from did no better than this pilot, and far better than LLMs asked for codes directly.
+Can large language models (LLMs) that run on a laptop code real pathology reports to ICD-O-3? Six local models were first compared on simulated reports: Gemma 4 26B was the fastest (1.1 seconds per report) and, with Gemma 4 12B and MedGemma 2 26B, the most accurate (both codes right in 87 to 88 of 100 reports). Gemma 4 26B, the medically trained MedGemma 2 26B and Gemma 4 12B then coded real reports from The Cancer Genome Atlas (TCGA). All three got the three-character site (such as C50, breast) right in 92% to 94% of reports, but matched both codes of the Genomic Data Commons (GDC) reference, topography and morphology, in only 48% to 52% of 160 reports, and in 39% to 46% of 114 reports whose reference has no NOS (not otherwise specified) code. Much of the gap lies in the reference, which was not coded from the report; the models also chose NOS codes when a report named a specific type, and the WHO coding rules did not help reliably. A real report took 2 to 5 seconds on the laptop. Asked instead for its three most likely codes for each part, each model included both reference codes in 84% to 87% of the 160 reports, which supports a tool in which the model suggests and a registrar chooses. In published studies, LLMs given official codes to choose from did no better than this pilot, and far better than LLMs asked for codes directly.
 
 ## Design
 
@@ -170,6 +170,37 @@ The figures are not directly comparable: the studies differ in language, in what
 -   **The results differ too much for a single pooled value.** I² was 99% or more wherever results were pooled, and the pooled intervals from three or four studies are wide (Table 5). With thousands of reports per study, I² approaches 100% whenever studies differ at all; language, documents, reference and case mix differ as much as the methods.
 -   **No other study coded TCGA reports to ICD-O against the GDC codes.** Two used TCGA reports for other tasks: cancer type, from a list of 32 ([Saluja et al. 2025](https://doi.org/10.1038/s41598-025-10709-4)), and site and histology as free text judged by other LLMs ([Tripathi et al. 2026](https://doi.org/10.1016/j.labinv.2025.104272)). No study besides Zanfino et al. reports both codes together.
 
+## A registrar choosing from the model\'s suggestions
+
+To test whether a model could suggest a few codes for a registrar to choose from, step 3 was run again for the three models, with each model\'s restatement and the same candidate codes, asking for the three most likely topography codes and the three most likely morphology codes, most likely first. A registrar would then see six codes per report, three for each part of the code (Table 6, Figure 8).
+
+::: {#table-6 .table-responsive}
+| Report set             | Model          | Single answer | First of three | Within three (95% CI) | In the candidate lists |
+|:-----------------------|:---------------|--------------:|---------------:|----------------------:|-----------------------:|
+| Simulated, pilot (100) | Gemma 4 26B | 88 | 86 | **96** (90–98) | 98 |
+|  | MedGemma 2 26B | 87 | 87 | **95** (89–98) | 98 |
+|  | Gemma 4 12B | 87 | 85 | **93** (86–97) | 98 |
+| Simulated, fresh (80) | Gemma 4 26B | 86 | 83 | **94** (86–97) | 94 |
+|  | MedGemma 2 26B | 84 | 81 | **93** (85–97) | 94 |
+|  | Gemma 4 12B | 86 | 84 | **94** (86–97) | 95 |
+| TCGA, prototype (160) | Gemma 4 26B | 51 | 53 | **87** (81–91) | 93 |
+|  | MedGemma 2 26B | 52 | 52 | **86** (79–90) | 92 |
+|  | Gemma 4 12B | 48 | 52 | **84** (78–89) | 91 |
+| TCGA, strict (114) | Gemma 4 26B | 39 | 39 | **73** (64–80) | 83 |
+|  | MedGemma 2 26B | 39 | 47 | **73** (64–80) | 83 |
+|  | Gemma 4 12B | 39 | 48 | **69** (60–77) | 86 |
+
+: Table 6. Reports with both reference codes, %: the model\'s single answer, the first of its three suggestions, among its three suggestions for each part of the code, and anywhere in the candidate lists (the ceiling for any choice among them). Runs without the WHO rules. {.striped .hover .sm tbl-colwidths="false"}
+:::
+
+![Figure 8. Reports with both reference codes: the model\'s single answer (original run), the first of its three suggestions and among its three suggestions per part of the code (ranked-list run), for each model and report set. Vertical mark: both reference codes anywhere in the candidate lists, the ceiling for any choice among them.](figures/study_topk.png){#figure-8 fig-alt="Figure 8. Single answer, first of three and among three suggestions, with the candidate-list ceiling"}
+
+-   **Both reference codes were among the three suggestions in 84% to 87% of the 160 prototype reports,** against 48% to 52% for the model\'s single answer, and in 69% to 73% of the 114 strict-set reports, against 39%. The three suggestions helped most for morphology on the strict set (56% to 60% for the single answer, 76% to 81% within three) and for the topography subsite (69% to 78%, and 91% to 93% within three).
+-   **The model\'s ranking adds to the program\'s search:** the first three candidates of the search alone held both reference codes in 60% to 64% of prototype and 53% to 54% of strict-set reports.
+-   **Part of the gain came from the new prompt.** Asked for a ranked list, MedGemma 2 26B and Gemma 4 12B also chose better first codes on the strict set (both codes right in 54 and 55 of 114 reports, against 44 and 45 as single answers; exact McNemar p = 0.006 for each). The ranked-list runs were made on a later day than the single-answer runs.
+-   **The candidate lists set the ceiling:** both reference codes were somewhere in them in 91% to 93% (prototype) and 83% to 86% (strict) of reports. On the fresh simulated set the three suggestions reached that ceiling (93% to 94%, against 94% to 95%), so the remaining misses there come from the search, not from the model\'s choice.
+-   **These are upper bounds.** They assume a registrar who always recognises the right code once it is shown and never picks a wrong one, whereas people shown a ranked list tend to accept the first suggestion. For 13% to 16% of prototype and 27% to 31% of strict-set reports the right pair was not among the suggestions, and nothing in the output flags those reports. MedGemma 2 26B repeated one code instead of listing three for 15 reports; this did not change any result.
+
 ## Limitations
 
 -   The six-model comparison used simulated reports written for the study, and the pipeline was refined on the pilot set, so those scores are optimistic; the fresh set, not used for tuning, scored slightly lower (82% against 84% pooled; four of six models lower).
@@ -178,6 +209,7 @@ The figures are not directly comparable: the studies differ in language, in what
 -   The reference is one code pair per patient from clinical forms (see Design).
 -   The samples are small (160 and 114 reports; the 95% confidence interval for both codes in the strict set is about ±9 points), with one run per setup, on English OCR text.
 -   The speed benchmark used short simulated reports; the TCGA times are total run times, not a controlled benchmark.
+-   The three-suggestion test assumes a registrar who always recognises the right code, and was run once, on a later day than the single-answer runs.
 -   The comparison with published studies is descriptive. The studies differ in language, documents, reference, cancers and measure, the pooled values use each study\'s main or best model, and a few studies, all from 2026, carry the LLM groups.
 
 ## Recommendations
@@ -190,6 +222,7 @@ For a registry coding tool built on local LLMs:
 -   **Enforce coding conventions in the program, not in the prompt.** Turn behaviour /6 and /9 into /3, code leukaemias and myeloma to C42.1, and offer the sites ICD-O lists with each histology (rule H); the same rules written in the prompt did not help reliably.
 -   **Flag NOS answers for review.** The models sometimes chose a NOS code where the report names a more specific type, as in the carcinosarcoma, melanoma and urothelial reports above.
 -   **Keep a registrar in the loop for flagged and uncertain cases:** wrong but plausible subsites pass every automatic check.
+-   **Let the model suggest and the registrar choose.** Asked for its three most likely codes for each part, each model included both reference codes in 84% to 87% of the prototype reports, against about half for its single answer (Table 6); this design should next be tested with registrars.
 -   **Test on the registry\'s own reports before routine use.** Run the pipeline on the registry\'s own computers, compare its codes with codes a registrar assigned from the same reports, part by part as in Table 2, and choose the model on that test, not on this pilot.
 
 ## Conclusion and next steps
@@ -197,7 +230,8 @@ For a registry coding tool built on local LLMs:
 -   Of six local models, Gemma 4 26B was the fastest, and Gemma 4 26B, Gemma 4 12B and MedGemma 2 26B were the most accurate on simulated reports, within two reports of each other. The medically trained MedGemma 2 26B gave no advantage, on simulated or real reports, and Gemma 4 12B was as accurate as Gemma 4 26B with half the memory, on simulated and real reports.
 -   A laptop can run the whole coding pipeline locally, using only codes from the official IARC/WHO lists, with ICD-10 from IARCcrgtools.
 -   On real reports, the three-character site is usually right (92% to 94%). Exact codes cannot be judged against per-patient clinical codes, which are often NOS, may follow ICD-O-3.1 meanings, and were not coded from the report.
--   Next: a reference coded from the reports by registrars, then the main TCGA study (about 800 reports), then reports already coded by a cancer registry, processed on the registry\'s own computers.
+-   A model that suggests three codes for each part, for a registrar to choose from, brought both reference codes within reach in 84% to 87% of the prototype reports; whether registrars choose the right one remains to be tested.
+-   Next: a test with registrars choosing among the model\'s suggestions, a reference coded from the reports by registrars, then the main TCGA study (about 800 reports), then reports already coded by a cancer registry, processed on the registry\'s own computers.
 
 ## Data
 
