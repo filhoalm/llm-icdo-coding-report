@@ -61,7 +61,8 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#design" id="toc-design" class="nav-link" data-scroll-target="#design">Design</a></li>
   <li><a href="#simulated-reports-six-local-models" id="toc-simulated-reports-six-local-models" class="nav-link" data-scroll-target="#simulated-reports-six-local-models">Simulated reports: six local models</a></li>
-  <li><a href="#real-tcga-reports-the-two-26b-models" id="toc-real-tcga-reports-the-two-26b-models" class="nav-link" data-scroll-target="#real-tcga-reports-the-two-26b-models">Real TCGA reports: the two 26B models</a></li>
+  <li><a href="#real-tcga-reports-three-models" id="toc-real-tcga-reports-three-models" class="nav-link" data-scroll-target="#real-tcga-reports-three-models">Real TCGA reports: three models</a></li>
+  <li><a href="#comparison-with-published-studies" id="toc-comparison-with-published-studies" class="nav-link" data-scroll-target="#comparison-with-published-studies">Comparison with published studies</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
   <li><a href="#recommendations" id="toc-recommendations" class="nav-link" data-scroll-target="#recommendations">Recommendations</a></li>
   <li><a href="#conclusion-and-next-steps" id="toc-conclusion-and-next-steps" class="nav-link" data-scroll-target="#conclusion-and-next-steps">Conclusion and next steps</a></li>
@@ -97,7 +98,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">December 15, 2026</p>
+      <p class="date-modified">December 19, 2026</p>
     </div>
   </div>
     
@@ -110,7 +111,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>Can large language models (LLMs) that run on a laptop code real pathology reports to ICD-O-3? Six local models were first compared on simulated reports: Gemma 4 26B was the fastest (1.1 seconds per report) and, with Gemma 4 12B and MedGemma 2 26B, the most accurate (both codes right in 87 to 88 of 100 reports). Gemma 4 26B and the medically trained MedGemma 2 26B then coded real reports from The Cancer Genome Atlas (TCGA). Both got the three-character site (such as C50, breast) right in 92% to 94% of reports, but matched both codes of the Genomic Data Commons (GDC) reference, topography and morphology, in only 48% to 52% of 160 reports, and in 39% to 41% of 114 reports whose reference has no NOS (not otherwise specified) code. Much of the gap lies in the reference, which was not coded from the report; the models also chose NOS codes when a report named a specific type, and the WHO coding rules did not help. A real report took 2 to 3 seconds on the laptop.</p>
+<p>Can large language models (LLMs) that run on a laptop code real pathology reports to ICD-O-3? Six local models were first compared on simulated reports: Gemma 4 26B was the fastest (1.1 seconds per report) and, with Gemma 4 12B and MedGemma 2 26B, the most accurate (both codes right in 87 to 88 of 100 reports). Gemma 4 26B, the medically trained MedGemma 2 26B and Gemma 4 12B then coded real reports from The Cancer Genome Atlas (TCGA). All three got the three-character site (such as C50, breast) right in 92% to 94% of reports, but matched both codes of the Genomic Data Commons (GDC) reference, topography and morphology, in only 48% to 52% of 160 reports, and in 39% to 46% of 114 reports whose reference has no NOS (not otherwise specified) code. Much of the gap lies in the reference, which was not coded from the report; the models also chose NOS codes when a report named a specific type, and the WHO coding rules did not help reliably. A real report took 2 to 5 seconds on the laptop. In published studies, LLMs given official codes to choose from did no better than this pilot, and far better than LLMs asked for codes directly.</p>
 </section>
 <section id="design" class="level2">
 <h2 class="anchored" data-anchor-id="design">Design</h2>
@@ -118,7 +119,7 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Simulated reports (model comparison).</strong> The six models were first compared on reports written for the study, with the gold standard fixed before writing: a pilot set of 100 reports (50 tumours, each in a good- and a poor-quality version) and a fresh set of 80 reports (40 new tumours) not used to tune the pipeline. They went through the coding steps below (Figure 1B) and were scored against the gold standard instead of the GDC reference.</p>
 <p><strong>Real reports.</strong> TCGA-Reports (Kefeli and Tatonetti 2024) holds 9,523 pathology reports from 32 TCGA projects (one per cancer type), converted to text by optical character recognition (OCR) and cleaned. They were matched by patient barcode to the clinical data of the GDC, the US National Cancer Institute's data portal for TCGA (release 46.0). The GDC gives one ICD-O-3 morphology code and one primary site per patient; the site was mapped to the WHO topography list or taken from the ICD-O-3 site code in the TCGA clinical files. These per-patient codes are the reference; they were not coded from the report by a registrar.</p>
 <p><strong>Report sets (Figure 1A).</strong> The clean pool holds 8,300 reports with one clear primary diagnosis, reference codes in the official lists with behaviour /2 or /3 (in situ or malignant), no codes written in the report, and at least 200 characters. The prototype set has 160 reports (5 per project, 32 projects). The strict set has 114 reports (up to 5 per project, 25 projects) whose reference has no NOS code: no morphology term ending in "NOS", and no site code C80.9, C76.x or C55.9, or a .9 code of an organ with subsites (such as C50.9, breast, NOS); a .9 code that is the organ's only code, such as C64.9 (kidney), was kept. Before coding, Claude (Anthropic's AI model) copied each strict-set report's final diagnosis, site and histology word for word, without assigning codes, and a script confirmed every copied passage; 8 reports with no usable diagnosis or no tumour site were replaced by the next report of the same project.</p>
-<p><strong>Coding (Figure 1B).</strong> (1) The local model restates the site and histology in full words. (2) A program searches the WHO ICD-O-3.1 topography list and the WHO/IARC ICD-O-3.2 morphology table for candidate codes. (3) The model chooses one topography and one morphology code, and can answer only with a candidate code. (4) IARCcrgtools 1.0.2 checks the model's codes and the reference codes and converts both to ICD-10. (5) A program compares the model's codes with the reference. Each model coded every real report twice. In the second run the WHO coding rules A–K were in the prompt, the site codes that ICD-O gives with certain histologies (rule H) were added to the candidates, and the program applied two rules: candidate codes with behaviour /6 (metastatic) or /9 (uncertain whether primary or metastatic) became /3, since registries record only /2 and /3, and a leukaemia or plasma cell myeloma code moved the site to C42.1 (bone marrow). The two 26B models coded the real reports with room for 8,192 tokens (a token is a word or part of a word), enough for the longest report.</p>
+<p><strong>Coding (Figure 1B).</strong> (1) The local model restates the site and histology in full words. (2) A program searches the WHO ICD-O-3.1 topography list and the WHO/IARC ICD-O-3.2 morphology table for candidate codes. (3) The model chooses one topography and one morphology code, and can answer only with a candidate code. (4) IARCcrgtools 1.0.2 checks the model's codes and the reference codes and converts both to ICD-10. (5) A program compares the model's codes with the reference. Each model coded every real report twice. In the second run the WHO coding rules A–K were in the prompt, the site codes that ICD-O gives with certain histologies (rule H) were added to the candidates, and the program applied two rules: candidate codes with behaviour /6 (metastatic) or /9 (uncertain whether primary or metastatic) became /3, since registries record only /2 and /3, and a leukaemia or plasma cell myeloma code moved the site to C42.1 (bone marrow). The three models coded the real reports with room for 8,192 tokens (a token is a word or part of a word), enough for the longest report.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><a href="figures/tcga_flow_short.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1. Methods. A: how the two TCGA report sets were drawn (a TCGA project is one cancer type). B: the five coding steps, the same for both sets and both runs; the simulated reports were coded the same way. Navy: local LLM; grey: program; blue: IARC tool. GDC: Genomic Data Commons; LLM: large language model; NOS: not otherwise specified."><img src="figures/tcga_flow_short.png" class="img-fluid figure-img" alt="Figure 1. Methods. A: how the two TCGA report sets were drawn. B: the five coding steps"></a></p>
@@ -157,7 +158,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: right;">18.3</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Gemma 4 12B</td>
+<td style="text-align: left;"><strong>Gemma 4 12B</strong></td>
 <td style="text-align: right;">87</td>
 <td style="text-align: right;">69</td>
 <td style="text-align: right;">1.7</td>
@@ -192,8 +193,8 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="figures/study_speed.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2. Six local models on the simulated reports, without the coding rules. A: seconds per report (mean of 20 reports), split into restating the diagnosis and choosing the codes. B: seconds per report against the number of pilot reports (of 100) with both codes right; labels give the memory in use. The two models taken to the real reports are in colour (Gemma 4 26B blue, MedGemma 2 26B orange)."><img src="figures/study_speed.png" class="img-fluid figure-img" alt="Figure 2. Six local models on the simulated reports, without the coding rules"></a></p>
-<figcaption>Figure 2. Six local models on the simulated reports, without the coding rules. A: seconds per report (mean of 20 reports), split into restating the diagnosis and choosing the codes. B: seconds per report against the number of pilot reports (of 100) with both codes right; labels give the memory in use. The two models taken to the real reports are in colour (Gemma 4 26B blue, MedGemma 2 26B orange).</figcaption>
+<p><a href="figures/study_speed.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2. Six local models on the simulated reports, without the coding rules. A: seconds per report (mean of 20 reports), split into restating the diagnosis and choosing the codes. B: seconds per report against the number of pilot reports (of 100) with both codes right; labels give the memory in use. The two 26B models are in colour (Gemma 4 26B blue, MedGemma 2 26B orange)."><img src="figures/study_speed.png" class="img-fluid figure-img" alt="Figure 2. Six local models on the simulated reports, without the coding rules"></a></p>
+<figcaption>Figure 2. Six local models on the simulated reports, without the coding rules. A: seconds per report (mean of 20 reports), split into restating the diagnosis and choosing the codes. B: seconds per report against the number of pilot reports (of 100) with both codes right; labels give the memory in use. The two 26B models are in colour (Gemma 4 26B blue, MedGemma 2 26B orange).</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
@@ -205,15 +206,15 @@ ul.task-list li input[type="checkbox"] {
 <ul>
 <li><strong>The 26B models are as fast as the small ones</strong> because of their design (mixture of experts): only a small part of the model works on each word, so they compute like a much smaller model but need the memory of the full one. gpt-oss 20B is the slowest because it writes out its reasoning before answering (146 tokens per report, against 49 to 60).</li>
 <li><strong>Medical training gave no advantage:</strong> MedGemma 2 26B got both codes right in 87 of 100 pilot reports, Gemma 4 26B in 88.</li>
-<li><strong>Two models went on to the real reports:</strong> Gemma 4 26B, the fastest of the most accurate models, and MedGemma 2 26B, the medically trained model of the same design. Gemma 4 12B was as accurate on the simulated reports with half the memory (7.9 GB), and the smaller models would run on computers with 16 GB, but they were not tested on real reports.</li>
+<li><strong>Three models went on to the real reports:</strong> Gemma 4 26B, the fastest of the most accurate models; MedGemma 2 26B, the medically trained model of the same design; and Gemma 4 12B, as accurate on the simulated reports with half the memory (7.9 GB). The smaller models would run on computers with 16 GB but were not tested on real reports.</li>
 </ul>
 </section>
-<section id="real-tcga-reports-the-two-26b-models" class="level2">
-<h2 class="anchored" data-anchor-id="real-tcga-reports-the-two-26b-models">Real TCGA reports: the two 26B models</h2>
-<p>Gemma 4 26B and MedGemma 2 26B named the right organ in more than 9 of 10 real reports, but matched the exact reference codes far less often (Table 2, Figures 4 and 5).</p>
+<section id="real-tcga-reports-three-models" class="level2">
+<h2 class="anchored" data-anchor-id="real-tcga-reports-three-models">Real TCGA reports: three models</h2>
+<p>Gemma 4 26B, MedGemma 2 26B and Gemma 4 12B named the right organ in more than 9 of 10 real reports, but matched the exact reference codes far less often (Table 2, Figures 4 and 5).</p>
 <div id="table-2" class="table-responsive">
 <table class="table-striped table-hover table-sm small caption-top table">
-<caption>Table 2. Agreement with the GDC reference, % of reports (range over four runs: two models, each without and with the WHO rules)</caption>
+<caption>Table 2. Agreement with the GDC reference, % of reports (range over six runs: three models, each without and with the WHO rules)</caption>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Part of the code</th>
@@ -225,35 +226,35 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">Site, 3 characters (e.g.&nbsp;C50)</td>
 <td style="text-align: right;">93–94</td>
-<td style="text-align: right;">92–93</td>
+<td style="text-align: right;">92–94</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Topography, 4 characters (e.g.&nbsp;C50.4)</td>
 <td style="text-align: right;">68–71</td>
-<td style="text-align: right;">74–75</td>
+<td style="text-align: right;">74–79</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Morphology with behaviour (e.g.&nbsp;8140/3)</td>
 <td style="text-align: right;">71–78</td>
-<td style="text-align: right;">56–60</td>
+<td style="text-align: right;">56–61</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Both codes</strong></td>
 <td style="text-align: right;"><strong>48–52</strong></td>
-<td style="text-align: right;"><strong>39–41</strong></td>
+<td style="text-align: right;"><strong>39–46</strong></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">ICD-10 (via IARCcrgtools)</td>
 <td style="text-align: right;">69–73</td>
-<td style="text-align: right;">74–77</td>
+<td style="text-align: right;">74–80</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="figures/study_tcga.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure 4. Prototype set (160 TCGA reports, NOS reference codes allowed). A: agreement with the GDC reference by part of the code, for Gemma 4 26B (blue) and MedGemma 2 26B (orange), without the WHO rules (hollow) and with them (filled); one dot means both runs gave the same value. The second row also counts a model code more specific than a NOS reference (such as C50.4 against C50.9) as agreement. B: number of reports per model in each kind of disagreement, without the rules; related histology means the same group of the ICD-O morphology list."><img src="figures/study_tcga.png" class="img-fluid figure-img" alt="Figure 4. Prototype set (160 TCGA reports, NOS reference codes allowed)"></a></p>
-<figcaption>Figure 4. Prototype set (160 TCGA reports, NOS reference codes allowed). A: agreement with the GDC reference by part of the code, for Gemma 4 26B (blue) and MedGemma 2 26B (orange), without the WHO rules (hollow) and with them (filled); one dot means both runs gave the same value. The second row also counts a model code more specific than a NOS reference (such as C50.4 against C50.9) as agreement. B: number of reports per model in each kind of disagreement, without the rules; related histology means the same group of the ICD-O morphology list.</figcaption>
+<p><a href="figures/study_tcga.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure 4. Prototype set (160 TCGA reports, NOS reference codes allowed). A: agreement with the GDC reference by part of the code, for Gemma 4 26B (blue), MedGemma 2 26B (orange) and Gemma 4 12B (green), without the WHO rules (hollow) and with them (filled); one dot means both runs gave the same value. The second row also counts a model code more specific than a NOS reference (such as C50.4 against C50.9) as agreement. B: number of reports per model in each kind of disagreement, without the rules; related histology means the same group of the ICD-O morphology list."><img src="figures/study_tcga.png" class="img-fluid figure-img" alt="Figure 4. Prototype set (160 TCGA reports, NOS reference codes allowed)"></a></p>
+<figcaption>Figure 4. Prototype set (160 TCGA reports, NOS reference codes allowed). A: agreement with the GDC reference by part of the code, for Gemma 4 26B (blue), MedGemma 2 26B (orange) and Gemma 4 12B (green), without the WHO rules (hollow) and with them (filled); one dot means both runs gave the same value. The second row also counts a model code more specific than a NOS reference (such as C50.4 against C50.9) as agreement. B: number of reports per model in each kind of disagreement, without the rules; related histology means the same group of the ICD-O morphology list.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
@@ -263,25 +264,498 @@ ul.task-list li input[type="checkbox"] {
 </figure>
 </div>
 <ul>
-<li><strong>The two models did about equally well:</strong> in every run their both-code agreement was within 3 reports of each other (Figures 4A and 5A), so medical training gave no advantage on real reports either.</li>
+<li><strong>The three models did about equally well:</strong> in each run their both-code agreement was within 7 reports of each other (Figures 4A and 5A). Medical training gave no advantage on real reports either, and Gemma 4 12B, with half the memory, did as well as the 26B models.</li>
 <li><strong>NOS references explain much of the prototype gap.</strong> 112 of the 160 prototype references had a NOS site or histology code (48 sites, such as C50.9 for every breast case; 106 histologies, such as 8140/3 Adenocarcinoma, NOS). Counting a model code more specific than a NOS reference as agreement (for example C50.4, upper-outer quadrant of breast, against C50.9), both codes agreed in 71% to 73%.</li>
 <li><strong>The real disagreements are mostly coding conventions.</strong> Pancreatic "ductal adenocarcinoma" was coded 8140/3 instead of 8500/3, adrenocortical carcinoma as carcinoma NOS, and mixed tumours as 8255/3 "mixed subtypes" where the reference codes a single type (usually the serous component). For prostate acinar adenocarcinoma the reference itself uses 8550/3 for some patients and 8140/3 for others; ICD-O-3.2 gives 8140/3. Some "other organ" answers look defensible, such as an ovarian serous carcinoma whose report names the fallopian tube (C57.0 against C56.9), or a rectosigmoid tumour coded C19.9 against C20.9.</li>
 <li><strong>Without NOS references, morphology agreement fell</strong>, because the reference often does not match the report text or follows ICD-O-3.1 meanings that changed in ICD-O-3.2. All 5 prostate references are 8550/3 (Acinar cell carcinoma), but four reports say only "adenocarcinoma", and ICD-O-3.2 lists "Acinar adenocarcinoma of prostate" under 8140/3, the models' answer. Five serous references are 8460/3, which is "Low grade serous carcinoma" in ICD-O-3.2, although no report says low grade.</li>
 <li><strong>Brain sites:</strong> all 5 brain references are C71.0 (cerebrum). Two reports say only "brain" (the models gave C71.9), and three name a lobe, which the models coded (C71.1 to C71.3).</li>
-<li><strong>The models sometimes chose a NOS code where the report names a more specific type:</strong> 8980/3 Carcinosarcoma, NOS instead of 8950/3 Mullerian mixed tumor (13 of 16 answers for reports that name both); 8720/3 Malignant melanoma, NOS instead of 8770/3 for "melanoma of mixed cell type", where ICD-O-3.2 lists mixed epithelioid and spindle cell melanoma (11 of 12); and 8120/3 Transitional cell carcinoma, NOS instead of 8130/3 for papillary urothelial carcinoma (3 of 12).</li>
-<li><strong>The WHO rules did not help.</strong> No model's both-code agreement changed significantly with the rules (exact McNemar test, which compares the two runs report by report).</li>
+<li><strong>The models sometimes chose a NOS code where the report names a more specific type:</strong> 8980/3 Carcinosarcoma, NOS instead of 8950/3 Mullerian mixed tumor (21 of 24 answers for the 4 strict-set reports that name both); 8720/3 Malignant melanoma, NOS instead of 8770/3 for "melanoma of mixed cell type", where ICD-O-3.2 lists mixed epithelioid and spindle cell melanoma (14 of 18); and 8120/3 Transitional cell carcinoma, NOS instead of 8130/3 for papillary urothelial carcinoma (7 of 18). Answers: three models, two runs each.</li>
+<li><strong>The WHO rules did not help reliably.</strong> No model's both-code agreement changed significantly with the rules (exact McNemar test, which compares the two runs report by report); the largest change was Gemma 4 12B on the strict set (52 against 45 of 114 reports, p = 0.07).</li>
 </ul>
-<p><strong>Speed on real reports.</strong> Real reports took about twice as long as the simulated ones (1.9 to 2.7 times), because the text sent to the model for coding (instructions, report and candidate codes) was longer: about 2,000 tokens without the rules and 3,000 with them (up to about 6,900), against about 800 for the simulated reports. A report took 2.1 to 3.0 seconds with Gemma 4 26B and 2.8 to 2.9 seconds with MedGemma 2 26B (total time of each run divided by its number of reports), so 10,000 reports take about 6 to 8 hours.</p>
+<p><strong>Speed on real reports.</strong> Real reports took about twice as long as the simulated ones (1.9 to 2.7 times), because the text sent to the model for coding (instructions, report and candidate codes) was longer: about 2,000 tokens without the rules and 3,000 with them (up to about 6,900), against about 800 for the simulated reports. A report took 2.1 to 3.0 seconds with Gemma 4 26B and 2.8 to 2.9 seconds with MedGemma 2 26B (total time of each run divided by its number of reports), so 10,000 reports take about 6 to 8 hours. Gemma 4 12B took 4.9 seconds in its one run with the laptop to itself (strict set, with the rules); its other runs shared the laptop with other models. As on the simulated reports, the 12B model was slower than the 26B models, whose design (mixture of experts) computes like a smaller model.</p>
+</section>
+<section id="comparison-with-published-studies" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-with-published-studies">Comparison with published studies</h2>
+<p>PubMed, medRxiv and arXiv (with Europe PMC and the ACL Anthology) were searched on 15 December 2026, with follow-up of references and citing papers, for studies that assign ICD-O codes from clinical free text and report results by part of the code. Claude agents ran the searches and copied each study's results with the passage they came from; a second agent checked every figure against the paper. Of 139 records found, 44 studies were read. Table 3 lists the studies of LLMs and Table 4 a selection of systems trained on a registry's own reports or built from rules. Studies of one organ or a few classes, a shared task on published Spanish case reports, and studies without code-level results are not included.</p>
+<p>The figures are not directly comparable: the studies differ in language, in what is coded (one report, a short diagnosis text, or all of a patient's notes), in the reference (codes from registrars, codes written by pathologists, or, here, GDC codes not made from the report), in the cancers covered, and in the measure (accuracy, or micro-F1, which equals accuracy only when every report has exactly one code).</p>
+<div id="table-3" class="table-responsive">
+<table class="table-striped table-hover table-sm small caption-top table">
+<caption>Table 3. This pilot and published studies of LLMs, % (this pilot: range over the runs without and with the WHO rules). Morphology includes the behaviour digit unless marked <sup>h</sup>. <sup>a</sup> From the authors' project page; the workshop paper could not be opened. <sup>b</sup> Llama 3.3 70B, Qwen3 235B and DeepSeek-R1-Distill-Llama 70B, prompt with a list of site codes. <sup>c</sup> Over report–code pairs (15,608 for topography, 18,118 for morphology); a report can have several codes. <sup>d</sup> 36 site codes allowed. <sup>e</sup> Lung codes only (C33.9, C34.0–C34.9). <sup>f</sup> ICD-10-GM, the German modification. <sup>h</sup> Histology, 4 digits, without behaviour. –, not reported.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Study and model</th>
+<th style="text-align: left;">What was coded</th>
+<th style="text-align: left;">Measure</th>
+<th style="text-align: right;">Site, 3 characters</th>
+<th style="text-align: right;">Topography, 4 characters</th>
+<th style="text-align: right;">Morphology</th>
+<th style="text-align: right;">Both codes</th>
+<th style="text-align: right;">ICD-10</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>This pilot</strong>, Gemma 4 26B</td>
+<td style="text-align: left;">114 TCGA reports, strict set; USA, English</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">92–93</td>
+<td style="text-align: right;">74–75</td>
+<td style="text-align: right;">56–58</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">74–77</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>This pilot</strong>, MedGemma 2 26B</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">74–75</td>
+<td style="text-align: right;">59–60</td>
+<td style="text-align: right;">39–41</td>
+<td style="text-align: right;">75</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>This pilot</strong>, Gemma 4 12B</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">92–94</td>
+<td style="text-align: right;">78–79</td>
+<td style="text-align: right;">56–61</td>
+<td style="text-align: right;">39–46</td>
+<td style="text-align: right;">78–80</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>This pilot</strong>, Gemma 4 26B</td>
+<td style="text-align: left;">160 TCGA reports, prototype set</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">93–94</td>
+<td style="text-align: right;">70–71</td>
+<td style="text-align: right;">71–76</td>
+<td style="text-align: right;">49–51</td>
+<td style="text-align: right;">72–73</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>This pilot</strong>, MedGemma 2 26B</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">93–94</td>
+<td style="text-align: right;">68–69</td>
+<td style="text-align: right;">75–78</td>
+<td style="text-align: right;">48–52</td>
+<td style="text-align: right;">69</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>This pilot</strong>, Gemma 4 12B</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">93–94</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">48–49</td>
+<td style="text-align: right;">69</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://neurips.cc/virtual/2026/177601">Liu et al.&nbsp;2026</a> (MedTex-LLM)<sup>a</sup>, Qwen 3.8 27B with retrieved candidate codes</td>
+<td style="text-align: left;">3,054 pathology reports, one registry, Australia</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">88.8</td>
+<td style="text-align: right;">79.1</td>
+<td style="text-align: right;">67.7</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Same study, Gemma 4 31B with retrieved candidate codes</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">88.5</td>
+<td style="text-align: right;">78.7</td>
+<td style="text-align: right;">66.1</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Same study, Gemma 4 E4B (4B) with retrieved candidate codes</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">84.6</td>
+<td style="text-align: right;">70.7</td>
+<td style="text-align: right;">62.2</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Same study, Gemma 4 31B asked for codes directly</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">63.8</td>
+<td style="text-align: right;">38.0</td>
+<td style="text-align: right;">26.6</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://doi.org/10.1200/CCI-25-00254">Arzideh et al.&nbsp;2026</a>, best of five open models in each column<sup>b</sup></td>
+<td style="text-align: left;">21,364 pathology reports, one hospital, Germany (80% skin)</td>
+<td style="text-align: left;">Micro-F1<sup>c</sup></td>
+<td style="text-align: right;">84.6</td>
+<td style="text-align: right;">71.6</td>
+<td style="text-align: right;">34.7</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Same study, Gemma 3 12B</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: left;">Micro-F1<sup>c</sup></td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">19.7</td>
+<td style="text-align: right;">7.1</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://pubmed.ncbi.nlm.nih.gov/42428067/">Fuchs et al.&nbsp;2026</a> (preprint), Claude Sonnet 4.5 (cloud)</td>
+<td style="text-align: left;">All clinical notes of 3,760 patients, one hospital registry, USA; 7 cancers<sup>d</sup></td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">78.1</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Same study, GPT-OSS 20B (best open model)</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">75.4</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Same study, Gemma 3 12B</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">45.8</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://doi.org/10.1142/9789819807024_0010">Wang et al.&nbsp;2025</a>, Llama 3 8B with retrieved report passages</td>
+<td style="text-align: left;">All reports of 342 lung cancer patients, one hospital, Taiwan<sup>e</sup></td>
+<td style="text-align: left;">F-score</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">93.8</td>
+<td style="text-align: right;">82.5<sup>h</sup></td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://doi.org/10.64898/2026.05.27.26353695">Alickovic et al.&nbsp;2026</a> (preprint), Llama 3.3 70B with retrieved candidate codes</td>
+<td style="text-align: left;">2,024 short tumour diagnosis texts, one hospital, Germany</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">75.0</td>
+<td style="text-align: right;">39.6</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://doi.org/10.1038/s41598-026-73354-5">Lenz et al.&nbsp;2026</a>, Llama 3.3 70B trained on the public code lists</td>
+<td style="text-align: left;">Same 2,024 texts</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">67.0</td>
+<td style="text-align: right;">39.6</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">57.5<sup>f</sup></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="table-4" class="table-responsive">
+<table class="table-striped table-hover table-sm small caption-top table">
+<caption>Table 4. Earlier systems trained on, or built for, a registry's own reports (a selection), %. <sup>f</sup> ICD-10-GM. <sup>h</sup> Histology, 4 digits, without behaviour. <sup>i</sup> 82 site groups. <sup>j</sup> Codes with fewer than 5 test reports left out. <sup>k</sup> Each report against the registry's final record for the tumour. <sup>l</sup> No free text: hospital discharge, drug and death codes, and pathology codes already converted to ICD-O-3. <sup>m</sup> Morphology model also trained and tested on published Spanish case reports. –, not reported.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Study and model</th>
+<th style="text-align: left;">What was coded</th>
+<th style="text-align: left;">Measure</th>
+<th style="text-align: right;">Site, 3 characters</th>
+<th style="text-align: right;">Topography, 4 characters</th>
+<th style="text-align: right;">Morphology</th>
+<th style="text-align: right;">Both codes</th>
+<th style="text-align: right;">ICD-10</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://neurips.cc/virtual/2026/177601">Liu et al.&nbsp;2026</a>, the registry's deployed rule-based system</td>
+<td style="text-align: left;">3,054 pathology reports, one registry, Australia</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">75.4</td>
+<td style="text-align: right;">55.3</td>
+<td style="text-align: right;">50.2</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://doi.org/10.1200/CCI.23.00148">Chandrashekar et al.&nbsp;2024</a>, best of several transformers in each column</td>
+<td style="text-align: left;">394,351 pathology reports, 6 SEER registries, USA</td>
+<td style="text-align: left;">Micro-F1</td>
+<td style="text-align: right;">93.3</td>
+<td style="text-align: right;">72.5</td>
+<td style="text-align: right;">80.7<sup>h</sup></td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://doi.org/10.1016/j.artmed.2019.101726">Gao et al.&nbsp;2019</a>, hierarchical self-attention network</td>
+<td style="text-align: left;">78,856 pathology reports, one registry, USA</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">90.4</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">76.2<sup>h</sup></td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://doi.org/10.1145/3459930.3469541">Rios et al.&nbsp;2021</a>, convolutional networks</td>
+<td style="text-align: left;">16,401 pathology reports, one registry, USA</td>
+<td style="text-align: left;">Micro-F1</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">79.0</td>
+<td style="text-align: right;">65.7<sup>h</sup></td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://doi.org/10.2196/27210">Mitchell et al.&nbsp;2022</a>, BERT</td>
+<td style="text-align: left;">2,050 pathology reports, one cancer centre, USA</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">93.5<sup>i</sup></td>
+<td style="text-align: right;">71.6</td>
+<td style="text-align: right;">83.9</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://doi.org/10.1109/JBHI.2020.3005016">Martina et al.&nbsp;2020</a>, recurrent network</td>
+<td style="text-align: left;">17,015 pathology reports, one registry, Italy (Italian)</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">90.3</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">84.8<sup>h,j</sup></td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://doi.org/10.3205/mibe000215">Schulz et al.&nbsp;2021</a>, commercial system (CNN and rules), 4 cancers</td>
+<td style="text-align: left;">2,057 pathology reports, the registry it was trained on, Germany</td>
+<td style="text-align: left;">F1</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">90.2</td>
+<td style="text-align: right;">95.0</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">91.0<sup>f</sup></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Same system on another registry</td>
+<td style="text-align: left;">26,894 pathology reports, Germany</td>
+<td style="text-align: left;">F1</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">67.5</td>
+<td style="text-align: right;">65.7</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">67.5<sup>f</sup></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Same system on a third registry</td>
+<td style="text-align: left;">19,170 pathology reports, Germany</td>
+<td style="text-align: left;">F1</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">76.8</td>
+<td style="text-align: right;">93.3</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">77.0<sup>f</sup></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://doi.org/10.1016/j.esmorw.2026.100784">Mousavi et al.&nbsp;2026</a>, BERT in routine use</td>
+<td style="text-align: left;">82,384 reports of all kinds, one registry, Switzerland</td>
+<td style="text-align: left;">Exact match<sup>k</sup></td>
+<td style="text-align: right;">47</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://doi.org/10.1200/CCI.24.00124">Villena et al.&nbsp;2025</a>, entity recognition and code search, first suggestion</td>
+<td style="text-align: left;">Pathology reports, one cancer centre, Chile (Spanish)</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">32<sup>m</sup></td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://doi.org/10.1200/CCI.23.00156">Hochheiser et al.&nbsp;2023</a> (DeepPhe-CR), rules, no training</td>
+<td style="text-align: left;">Notes of 419 patients, 2 registries, USA; 5 cancers</td>
+<td style="text-align: left;">F1</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">83<sup>h</sup></td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://doi.org/10.19191/EP26.2.A955.030">Zanfino et al.&nbsp;2026</a>, LSTM on coded hospital data<sup>l</sup></td>
+<td style="text-align: left;">6,744 cases, one registry, Italy</td>
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">88.8</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">59.1</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">–</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Meta-analysis.</strong> Results were pooled within three groups: LLMs given official codes (candidate codes retrieved from the ICD-O lists, or a code list in the prompt), LLMs not given codes (asked directly, or fine-tuned on the code lists), and systems trained on a registry's data or built from rules. Pooling used only accuracy-type results with a known number of reports or patients, one per independent data source and study arm (the study's main model; where it reports several, the best), and only where at least three studies qualified: random effects on the logit scale (DerSimonian–Laird), with Hartung–Knapp 95% confidence intervals, which suit few studies. Other models of the same study, other measures (micro-F1 over reports with several codes, F1 of unstated averaging, exact match against a registry record), unknown denominators, data from the same US registries (SEER) as a pooled study, and coded data without text are shown but not pooled. This pilot is shown but not pooled (Figure 6, Table 5). A second agent checked every row against the extracted figures and recomputed the estimates; its corrections are included.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/meta_forest.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure 6. This pilot and published studies, % of reports (or patients) coded right, by part of the code and approach. This pilot: runs without the WHO rules, with 95% Wilson intervals. Circles: accuracy (filled: pooled; hollow: shown, not pooled); triangles: other measures, not comparable with accuracy; diamond: random-effects estimate with 95% Hartung–Knapp interval, where at least three studies (k) qualified. Intervals are hidden behind the point for large studies. * Morphology is the 4-digit histology, without behaviour; elsewhere it includes behaviour."><img src="figures/meta_forest.png" class="img-fluid figure-img" alt="Figure 6. Forest plot of this pilot and published studies by part of the code and approach"></a></p>
+<figcaption>Figure 6. This pilot and published studies, % of reports (or patients) coded right, by part of the code and approach. This pilot: runs without the WHO rules, with 95% Wilson intervals. Circles: accuracy (filled: pooled; hollow: shown, not pooled); triangles: other measures, not comparable with accuracy; diamond: random-effects estimate with 95% Hartung–Knapp interval, where at least three studies (k) qualified. Intervals are hidden behind the point for large studies. * Morphology is the 4-digit histology, without behaviour; elsewhere it includes behaviour.</figcaption>
+</figure>
+</div>
+<div id="table-5" class="table-responsive">
+<table class="table-striped table-hover table-sm small caption-top table">
+<caption>Table 5. Random-effects meta-analysis of published results (Figure 6): studies that qualified for pooling, their range, and the pooled estimate where at least three qualified. This pilot: range over three models, without and with the WHO rules (Table 2). With three or four studies and I² near 100%, a pooled value summarises these studies; it does not predict the next one.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Approach</th>
+<th style="text-align: left;">Part of the code</th>
+<th style="text-align: right;">Studies</th>
+<th style="text-align: right;">Range, %</th>
+<th style="text-align: right;">Pooled, % (95% CI)</th>
+<th style="text-align: right;">I² (%)</th>
+<th style="text-align: right;">This pilot, strict / prototype set, %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">LLMs given official codes</td>
+<td style="text-align: left;">Site, 3 characters</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">75–89</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">92–94 / 93–94</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LLMs given official codes</td>
+<td style="text-align: left;">Topography, 4 characters</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">40–79</td>
+<td style="text-align: right;">66 (15–96)</td>
+<td style="text-align: right;">99.8</td>
+<td style="text-align: right;">74–79 / 68–71</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">LLMs given official codes</td>
+<td style="text-align: left;">Morphology</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">56–61 / 71–78</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LLMs not given codes</td>
+<td style="text-align: left;">Site, 3 characters</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">61–67</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">92–94 / 93–94</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">LLMs not given codes</td>
+<td style="text-align: left;">Topography, 4 characters</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">32–40</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">74–79 / 68–71</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LLMs not given codes</td>
+<td style="text-align: left;">Morphology</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">56–61 / 71–78</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Trained on registry data, or rules</td>
+<td style="text-align: left;">Site, 3 characters</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">75–94</td>
+<td style="text-align: right;">90 (73–97)</td>
+<td style="text-align: right;">99.8</td>
+<td style="text-align: right;">92–94 / 93–94</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Trained on registry data, or rules</td>
+<td style="text-align: left;">Topography, 4 characters</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">55–73</td>
+<td style="text-align: right;">67 (41–86)</td>
+<td style="text-align: right;">99.5</td>
+<td style="text-align: right;">74–79 / 68–71</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Trained on registry data, or rules</td>
+<td style="text-align: left;">Morphology</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">50–85</td>
+<td style="text-align: right;">77 (48–92)</td>
+<td style="text-align: right;">99.8</td>
+<td style="text-align: right;">56–61 / 71–78</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/meta_codes_effect.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure 7. The same model asked directly, with a list of codes in the prompt, and with candidate codes retrieved from the ICD-O lists, in the studies that tested more than one. Liu et al.&nbsp;2026: the retrieval arm also extracts key phrases, re-ranks the candidates and applies registry recode rules. Arzideh et al.&nbsp;2026: a list of site codes in the prompt, against none (hollow: micro-F1 over report–code pairs). Llama 3.3 70B: the same 2,024 German diagnosis texts, asked directly (Lenz et al.&nbsp;2026) and with retrieved candidate codes (Alickovic et al.&nbsp;2026)."><img src="figures/meta_codes_effect.png" class="img-fluid figure-img" alt="Figure 7. The same model with and without official codes"></a></p>
+<figcaption>Figure 7. The same model asked directly, with a list of codes in the prompt, and with candidate codes retrieved from the ICD-O lists, in the studies that tested more than one. Liu et al.&nbsp;2026: the retrieval arm also extracts key phrases, re-ranks the candidates and applies registry recode rules. Arzideh et al.&nbsp;2026: a list of site codes in the prompt, against none (hollow: micro-F1 over report–code pairs). Llama 3.3 70B: the same 2,024 German diagnosis texts, asked directly (Lenz et al.&nbsp;2026) and with retrieved candidate codes (Alickovic et al.&nbsp;2026).</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Giving the model official codes matters more than model size.</strong> For the same model, a list of codes in the prompt raised exact topography by 9 to 31 points and morphology by 10 to 28 points over asking directly; candidate codes retrieved from the ICD-O lists, as in this pilot, raised them by 18 to 53 and 29 to 56 points, and beat the code list in every comparison (Figure 7). For example, Gemma 4 31B coded 38% of topography codes right when asked directly, 63% with the code list and 79% with retrieved candidates (Liu et al.&nbsp;2026). The only exception was the three-character site with a code list in the prompt (87% without, 85% with; Arzideh et al.&nbsp;2026). Gemma 3 12B, the older model of the 12B size used here, scored 46% for 36 site codes in the prompt (Fuchs et al.&nbsp;2026).</li>
+<li><strong>This pilot is in the range of the other LLM studies given official codes,</strong> and above them for the site: 92% to 94% for the site, against 75% to 89%; 68% to 79% for the exact topography code, against 40% to 79%; and 56% to 78% for morphology, against 62% to 68% in the one study that gave codes for it (Liu et al.&nbsp;2026). Published figures here are for the best model of each study.</li>
+<li><strong>Systems built for one registry do well there and worse elsewhere.</strong> Systems trained on a registry's reports scored 90% to 94% for the site and 81% to 85% for the histology or morphology on that registry's data (Chandrashekar, Martina and Mitchell et al.), while a registry's own rule-based system scored 75%, 55% and 50% for site, topography and morphology (Liu et al.&nbsp;2026). In Germany one trained system fell from 90% to 68% (topography) and from 95% to 66% (morphology) on another registry, and to 77% and 93% on a third (Schulz et al.&nbsp;2021).</li>
+<li><strong>The results differ too much for a single pooled value.</strong> I² was 99% or more wherever results were pooled, and the pooled intervals from three or four studies are wide (Table 5). With thousands of reports per study, I² approaches 100% whenever studies differ at all; language, documents, reference and case mix differ as much as the methods.</li>
+<li><strong>No other study coded TCGA reports to ICD-O against the GDC codes.</strong> Two used TCGA reports for other tasks: cancer type, from a list of 32 (<a href="https://doi.org/10.1038/s41598-025-10709-4">Saluja et al.&nbsp;2025</a>), and site and histology as free text judged by other LLMs (<a href="https://doi.org/10.1016/j.labinv.2025.104272">Tripathi et al.&nbsp;2026</a>). No study besides Zanfino et al.&nbsp;reports both codes together.</li>
+</ul>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
 <ul>
 <li>The six-model comparison used simulated reports written for the study, and the pipeline was refined on the pilot set, so those scores are optimistic; the fresh set, not used for tuning, scored slightly lower (82% against 84% pooled; four of six models lower).</li>
-<li>Only the two 26B models coded the real reports; Gemma 4 12B, as accurate on the simulated reports with half the memory, was not tested on them.</li>
+<li>Only three of the six models coded the real reports.</li>
 <li>TCGA reports are public, so the models may have seen them in training.</li>
 <li>The reference is one code pair per patient from clinical forms (see Design).</li>
 <li>The samples are small (160 and 114 reports; the 95% confidence interval for both codes in the strict set is about ±9 points), with one run per setup, on English OCR text.</li>
 <li>The speed benchmark used short simulated reports; the TCGA times are total run times, not a controlled benchmark.</li>
+<li>The comparison with published studies is descriptive. The studies differ in language, documents, reference, cancers and measure, the pooled values use each study's main or best model, and a few studies, all from 2026, carry the LLM groups.</li>
 </ul>
 </section>
 <section id="recommendations" class="level2">
@@ -300,7 +774,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="conclusion-and-next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion-and-next-steps">Conclusion and next steps</h2>
 <ul>
-<li>Of six local models, Gemma 4 26B was the fastest, and Gemma 4 26B, Gemma 4 12B and MedGemma 2 26B were the most accurate on simulated reports, within two reports of each other. The medically trained MedGemma 2 26B gave no advantage, on simulated or real reports, and Gemma 4 12B was as accurate as Gemma 4 26B with half the memory.</li>
+<li>Of six local models, Gemma 4 26B was the fastest, and Gemma 4 26B, Gemma 4 12B and MedGemma 2 26B were the most accurate on simulated reports, within two reports of each other. The medically trained MedGemma 2 26B gave no advantage, on simulated or real reports, and Gemma 4 12B was as accurate as Gemma 4 26B with half the memory, on simulated and real reports.</li>
 <li>A laptop can run the whole coding pipeline locally, using only codes from the official IARC/WHO lists, with ICD-10 from IARCcrgtools.</li>
 <li>On real reports, the three-character site is usually right (92% to 94%). Exact codes cannot be judged against per-patient clinical codes, which are often NOS, may follow ICD-O-3.1 meanings, and were not coded from the report.</li>
 <li>Next: a reference coded from the reports by registrars, then the main TCGA study (about 800 reports), then reports already coded by a cancer registry, processed on the registry's own computers.</li>
